@@ -1,26 +1,168 @@
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
-}
-
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
-
-@media (prefers-color-scheme: dark) {
+@layer base {
   :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+    --paper: #F5F0E8;
+    --paper-dark: #EDE8DC;
+    --ink: #1A1A18;
+    --ink-light: #4A4A45;
+    --ink-muted: #9A9A90;
+    --aqua: #A8C5C8;
+    --aqua-light: #D4E8EA;
+    --aqua-deep: #6BA3A8;
+  }
+
+  *,
+  *::before,
+  *::after {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+  }
+
+  html {
+    font-size: 16px;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
+    scroll-behavior: auto;
+  }
+
+  body {
+    background-color: var(--paper);
+    color: var(--ink);
+    overflow-x: hidden;
+    cursor: none;
+  }
+
+  ::-webkit-scrollbar {
+    width: 0;
+    background: transparent;
+  }
+
+  ::selection {
+    background-color: var(--aqua-light);
+    color: var(--ink);
   }
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+@layer components {
+  .grain-overlay {
+    position: fixed;
+    inset: -50%;
+    width: 200%;
+    height: 200%;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 512 512' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='1'/%3E%3C/svg%3E");
+    background-size: 200px 200px;
+    opacity: 0.028;
+    pointer-events: none;
+    z-index: 9999;
+    animation: grain 8s steps(1) infinite;
+    mix-blend-mode: multiply;
+  }
+
+  .spread-container {
+    width: 100%;
+    height: 100dvh;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .spread-left,
+  .spread-right {
+    height: 100%;
+    overflow: hidden;
+    position: relative;
+    padding: clamp(2rem, 5vw, 4rem) clamp(1.5rem, 4vw, 3.5rem);
+  }
+
+  .spread-right {
+    border-left: 1px solid rgba(26, 26, 24, 0.08);
+  }
+
+  .book-spine {
+    position: absolute;
+    top: 0;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 60px;
+    height: 100%;
+    background: linear-gradient(
+      to right,
+      rgba(0,0,0,0.04) 0%,
+      rgba(0,0,0,0.10) 40%,
+      rgba(0,0,0,0.10) 60%,
+      rgba(0,0,0,0.04) 100%
+    );
+    pointer-events: none;
+    z-index: 10;
+  }
+
+  .aqua-caustic {
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(
+      ellipse 60% 40% at 30% 60%,
+      rgba(168,197,200,0.10) 0%,
+      transparent 70%
+    );
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 1.4s ease;
+  }
+
+  .clip-reveal {
+    overflow: hidden;
+  }
+
+  .editorial-line {
+    width: 2.5rem;
+    height: 1px;
+    background-color: var(--ink);
+    display: block;
+  }
+
+  .page-number {
+    position: absolute;
+    bottom: clamp(1.5rem, 3vw, 2.5rem);
+    font-size: 0.65rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--ink-muted);
+  }
 }
+
+@layer utilities {
+  .will-change-transform {
+    will-change: transform;
+  }
+
+  .backface-hidden {
+    backface-visibility: hidden;
+  }
+
+  .text-balance {
+    text-wrap: balance;
+  }
+}
+
+@keyframes grain {
+  0%,100% { transform: translate(0,0); }
+  10%  { transform: translate(-2%,-3%); }
+  20%  { transform: translate(1%,-1%); }
+  30%  { transform: translate(-1%,2%); }
+  40%  { transform: translate(2%,1%); }
+  50%  { transform: translate(-1%,-2%); }
+  60%  { transform: translate(1%,3%); }
+  70%  { transform: translate(-2%,1%); }
+  80%  { transform: translate(2%,-1%); }
+  90%  { transform: translate(-1%,2%); }
+}
+
+@keyframes breathe {
+  0%,100% { opacity: 0.2; }
+  50%     { opacity: 0.5; }
+}
+
